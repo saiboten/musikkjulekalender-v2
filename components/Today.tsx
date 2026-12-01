@@ -7,6 +7,7 @@ import React, { useEffect, useState } from "react";
 import { DayWithAdmin } from "./Day";
 import { BestDaily } from "./BestDaily";
 import { DayStats } from "./DayStats";
+import { ShareResult } from "./ShareResult";
 import {
   Card,
   DayFooter,
@@ -173,6 +174,12 @@ export const Today: React.FC<DayWithAdmin> = (props) => {
           {props.solutionDescription ? (
             <p className="mt-3 text-gray-700">{props.solutionDescription}</p>
           ) : null}
+          <ShareResult
+            id={props.id}
+            date={props.date}
+            points={points ?? 0}
+            maxPoints={5 * songs.length * kinds.length}
+          />
         </Card>
       ) : (
         <Card
