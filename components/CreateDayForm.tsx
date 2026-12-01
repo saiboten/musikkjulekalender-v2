@@ -22,6 +22,7 @@ import { UiFileInputButton } from "./lib/UiFileUploadButton";
 import { format, parseISO } from "date-fns";
 import { nb } from "date-fns/locale";
 import Link from "next/link";
+import { openingHour } from "./constants";
 
 import {
   MDXEditor,
@@ -465,7 +466,7 @@ export const CreateDayForm: React.FC<CreateDayFormProps> = (props) => {
 
         <Section
           title="Hint"
-          description="Hint 1, 2 og 3 åpner kl. 10, 11 og 12. Bruk tekst, lydfil eller begge."
+          description="Hint 1, 2 og 3 åpner kl. 08, 09 og 10. Bruk tekst, lydfil eller begge."
         >
           <div className="space-y-4">
             {([1, 2, 3] as const).map((n) => {
@@ -480,7 +481,7 @@ export const CreateDayForm: React.FC<CreateDayFormProps> = (props) => {
                   <p className="font-bold">
                     Hint {n}{" "}
                     <span className="text-sm font-normal text-gray-500">
-                      kl. {9 + n}:00
+                      kl. {String(openingHour + n).padStart(2, "0")}:00
                     </span>
                   </p>
                   <div className="grid gap-4 md:grid-cols-[1fr_16rem]">

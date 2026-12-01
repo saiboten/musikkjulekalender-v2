@@ -22,8 +22,8 @@ async function seedTexts() {
 
 async function seedDays() {
   for (let day = 1; day <= 24; day++) {
-    // Days open at 08:00 UTC, matching utils/dates.ts getToday()
-    const date = new Date(Date.UTC(YEAR, 11, day, 8, 0, 0, 0));
+    // Days open at 06:00 UTC (07:00 in Oslo), matching utils/dates.ts getToday()
+    const date = new Date(Date.UTC(YEAR, 11, day, 6, 0, 0, 0));
 
     const existing = await prisma.day.findFirst({ where: { date } });
     if (existing) {
