@@ -17,6 +17,8 @@ import { MainHeading } from "../components/MainHeading";
 import { P } from "../components/lib/Paragraph";
 import { FrontPageBox } from "../components/FrontPageBox";
 import { Heading } from "../components/ui";
+import { TodayLink, type TodayStatus } from "../components/TodayLink";
+import { type AnswerKind, dayTargets, targetKey } from "../utils/matchGuess";
 
 export default async function FrontPage() {
   const session = await getSession();
@@ -50,6 +52,20 @@ export default async function FrontPage() {
 
   const todayAnswers = await getSolvedAnswers(todayDay?.id);
 
+  // Today's day, once it has opened, with how far the player has come on it.
+  const todayWithAnswers =
+    todayDay && todayDay.date <= new Date()
+      ? days.find((day) => day.id === todayDay.id)
+      : undefined;
+  const todayLink = todayWithAnswers
+    ? {
+        id: todayWithAnswers.id,
+        date: todayWithAnswers.date.toISOString(),
+        status: playerStatus(todayWithAnswers),
+        points: todayWithAnswers.answers.reduce((sum, a) => sum + a.points, 0),
+      }
+    : undefined;
+
   const userScores = days
     .filter((day) => isBefore(day.date, new Date()))
     .map((el) => ({
@@ -75,6 +91,11 @@ export default async function FrontPage() {
     <Layout>
       <div>
         <MainHeading />
+        {todayLink ? (
+          <div className="mb-4">
+            <TodayLink {...todayLink} />
+          </div>
+        ) : null}
         {texts?.frontpageMessage ? (
           <FrontPageBox>
             <Heading>{texts.frontpageHeading}</Heading>
@@ -105,4 +126,19 @@ export default async function FrontPage() {
       <Footer />
     </Layout>
   );
+}
+
+/** How far the player has come on a day, from the answers they have found. */
+function playerStatus(
+  day: Parameters<typeof dayTargets>[0] & {
+    answers: { part: number; kind: string }[];
+  }
+): TodayStatus {
+  const found = day.answers.map((a) =>
+    targetKey({ part: a.part, kind: a.kind as AnswerKind })
+  );
+  if (found.length === 0) return "unsolved";
+  return dayTargets(day).every((t) => found.includes(targetKey(t)))
+    ? "solved"
+    : "partial";
 }
