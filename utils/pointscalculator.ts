@@ -1,15 +1,17 @@
 import { addHours } from "date-fns";
 
-const HOUR_MS = 60 * 60 * 1000;
-
-/** Number of hints that are open at `now`. Hint N opens N hours after the day opens. */
-export function getOpenHintCount(dayDate: Date, now: Date): 0 | 1 | 2 | 3 {
-  const hours = Math.floor((now.getTime() - dayDate.getTime()) / HOUR_MS);
-  return Math.min(3, Math.max(0, hours)) as 0 | 1 | 2 | 3;
-}
+/** Hours after the day opens (07:00 Oslo) that hint 1, 2 and 3 open: 10:00, 12:00 and 15:00. */
+export const HINT_OFFSET_HOURS = [3, 5, 8] as const;
 
 export function getHintOpenTime(dayDate: Date, hintNumber: 1 | 2 | 3) {
-  return addHours(dayDate, hintNumber);
+  return addHours(dayDate, HINT_OFFSET_HOURS[hintNumber - 1]);
+}
+
+/** Number of hints that are open at `now`. */
+export function getOpenHintCount(dayDate: Date, now: Date): 0 | 1 | 2 | 3 {
+  return ([1, 2, 3] as const).filter(
+    (n) => now.getTime() >= getHintOpenTime(dayDate, n).getTime()
+  ).length as 0 | 1 | 2 | 3;
 }
 
 export function calculatePoints(openHints: number) {
