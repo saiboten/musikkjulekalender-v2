@@ -41,8 +41,7 @@ export function ShareResult({
     try {
       await navigator.clipboard.writeText(shareText());
       toast({
-        title: "Kopiert!",
-        description: "Lim inn resultatet der du vil dele det.",
+        title: "Kopiert til clipboardet",
         status: "success",
         duration: 4000,
         isClosable: true,
