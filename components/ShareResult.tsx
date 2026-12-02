@@ -34,7 +34,7 @@ export function ShareResult({
     [
       `🎄 Musikkjulekalender – luke ${dayNumber}`,
       `Jeg fant svaret og fikk ${points} av ${maxPoints} poeng! 🎶`,
-      `Klarer du det? ${window.location.origin}/p/${id}`,
+      `${window.location.origin}/p/${id}`,
     ].join("\n");
 
   async function copy() {
