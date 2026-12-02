@@ -6,7 +6,7 @@ import { audioResponse, numberToHintFile } from "../../../../../lib/audio";
 import { getOpenHintCount } from "../../../../../utils/pointscalculator";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ day: string; hintnumber: string }> }
 ) {
   const { day: dayParam, hintnumber } = await params;
@@ -37,7 +37,7 @@ export async function GET(
     isBefore(day.date, getToday()) ||
     getOpenHintCount(day.date, new Date()) >= hintNumber
   ) {
-    return audioResponse(day.file?.[numberToHintFile[hintNumber]]);
+    return audioResponse(request, day.file?.[numberToHintFile[hintNumber]]);
   }
 
   return Response.json({ error: "no access to hint" });

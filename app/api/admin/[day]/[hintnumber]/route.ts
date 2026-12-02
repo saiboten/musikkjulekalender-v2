@@ -4,7 +4,7 @@ import { isAdminRole } from "../../../../../utils/adminRoles";
 import { audioResponse, numberToHintFile } from "../../../../../lib/audio";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ day: string; hintnumber: string }> }
 ) {
   const { day: dayParam, hintnumber } = await params;
@@ -33,5 +33,5 @@ export async function GET(
     return Response.json({ error: "nope" });
   }
 
-  return audioResponse(day.file?.[numberToHintFile[hintNumber]]);
+  return audioResponse(request, day.file?.[numberToHintFile[hintNumber]]);
 }
