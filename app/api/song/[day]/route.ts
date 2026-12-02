@@ -4,7 +4,7 @@ import { getToday } from "../../../../utils/dates";
 import { audioResponse } from "../../../../lib/audio";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ day: string }> }
 ) {
   const dayId = Number((await params).day);
@@ -22,5 +22,5 @@ export async function GET(
     return Response.json({ error: "nope" });
   }
 
-  return audioResponse(day.file?.file);
+  return audioResponse(request, day.file?.file);
 }
