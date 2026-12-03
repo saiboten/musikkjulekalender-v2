@@ -68,7 +68,7 @@ export function ShareResult({
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-green-200 pt-4">
       <p className="mr-auto text-sm text-gray-700">
-        Skryt litt! Del resultatet ditt – uten å røpe svaret.
+        Skryt litt! Del resultatet ditt.
       </p>
       <Button
         onClick={copy}
