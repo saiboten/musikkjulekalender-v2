@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useContext, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { cn } from "./cn";
 import { CheckIcon, CloseIcon, WarningIcon } from "./icons";
 
@@ -27,9 +33,37 @@ export function useToast() {
   return useContext(ToastContext);
 }
 
+function subscribeToViewport(onChange: () => void) {
+  const vv = window.visualViewport;
+  vv?.addEventListener("resize", onChange);
+  vv?.addEventListener("scroll", onChange);
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => {
+    vv?.removeEventListener("resize", onChange);
+    vv?.removeEventListener("scroll", onChange);
+    window.removeEventListener("scroll", onChange);
+  };
+}
+
+/**
+ * Bottom of the visible part of the page. iOS Safari opens the keyboard over
+ * the page without shrinking it, so `bottom: 0` lands under the keyboard.
+ */
+function useVisibleBottom() {
+  return useSyncExternalStore(
+    subscribeToViewport,
+    () => {
+      const vv = window.visualViewport;
+      return vv ? vv.offsetTop + vv.height : null;
+    },
+    () => null
+  );
+}
+
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const nextId = useRef(0);
+  const visibleBottom = useVisibleBottom();
 
   const dismiss = useCallback((id: number) => {
     setToasts((all) => all.filter((t) => t.id !== id));
@@ -49,6 +83,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
+        style={
+          visibleBottom === null
+            ? undefined
+            : {
+                top: visibleBottom,
+                bottom: "auto",
+                transform: "translateY(-100%)",
+              }
+        }
         className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] flex flex-col items-center gap-2 p-4 pb-16"
       >
         {toasts.map((t) => {
