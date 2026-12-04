@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useContext, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "./cn";
 import { CheckIcon, CloseIcon, WarningIcon } from "./icons";
 
@@ -27,9 +33,37 @@ export function useToast() {
   return useContext(ToastContext);
 }
 
+/**
+ * Bottom edge of the visible area, measured from the top of the layout
+ * viewport. iOS Safari lays the on-screen keyboard over the page without
+ * shrinking the layout viewport, so a `bottom: 0` fixed element ends up
+ * under the keyboard; the visual viewport is what the user can actually see.
+ */
+function useVisibleBottom() {
+  const [visibleBottom, setVisibleBottom] = useState<number | null>(null);
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => setVisibleBottom(vv.offsetTop + vv.height);
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      window.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  return visibleBottom;
+}
+
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const nextId = useRef(0);
+  const visibleBottom = useVisibleBottom();
 
   const dismiss = useCallback((id: number) => {
     setToasts((all) => all.filter((t) => t.id !== id));
@@ -49,6 +83,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
+        style={
+          visibleBottom === null
+            ? undefined
+            : {
+                top: visibleBottom,
+                bottom: "auto",
+                transform: "translateY(-100%)",
+              }
+        }
         className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] flex flex-col items-center gap-2 p-4 pb-16"
       >
         {toasts.map((t) => {
