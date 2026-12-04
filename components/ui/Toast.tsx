@@ -3,9 +3,9 @@
 import React, {
   useCallback,
   useContext,
-  useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { cn } from "./cn";
 import { CheckIcon, CloseIcon, WarningIcon } from "./icons";
@@ -33,31 +33,31 @@ export function useToast() {
   return useContext(ToastContext);
 }
 
+function subscribeToViewport(onChange: () => void) {
+  const vv = window.visualViewport;
+  vv?.addEventListener("resize", onChange);
+  vv?.addEventListener("scroll", onChange);
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => {
+    vv?.removeEventListener("resize", onChange);
+    vv?.removeEventListener("scroll", onChange);
+    window.removeEventListener("scroll", onChange);
+  };
+}
+
 /**
- * Bottom edge of the visible area, measured from the top of the layout
- * viewport. iOS Safari lays the on-screen keyboard over the page without
- * shrinking the layout viewport, so a `bottom: 0` fixed element ends up
- * under the keyboard; the visual viewport is what the user can actually see.
+ * Bottom of the visible part of the page. iOS Safari opens the keyboard over
+ * the page without shrinking it, so `bottom: 0` lands under the keyboard.
  */
 function useVisibleBottom() {
-  const [visibleBottom, setVisibleBottom] = useState<number | null>(null);
-
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const update = () => setVisibleBottom(vv.offsetTop + vv.height);
-    update();
-    vv.addEventListener("resize", update);
-    vv.addEventListener("scroll", update);
-    window.addEventListener("scroll", update, { passive: true });
-    return () => {
-      vv.removeEventListener("resize", update);
-      vv.removeEventListener("scroll", update);
-      window.removeEventListener("scroll", update);
-    };
-  }, []);
-
-  return visibleBottom;
+  return useSyncExternalStore(
+    subscribeToViewport,
+    () => {
+      const vv = window.visualViewport;
+      return vv ? vv.offsetTop + vv.height : null;
+    },
+    () => null
+  );
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
